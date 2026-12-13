@@ -1,0 +1,76 @@
+-- 1. Tabela de Fornecedores / Prestadores
+CREATE TABLE m_fornecedores (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(150) NOT NULL,
+    contato VARCHAR(100),
+    telefone VARCHAR(50),
+    endereco TEXT,
+    area_atuacao VARCHAR(150),
+    forma_pagamento VARCHAR(50),
+    dados_pagamento TEXT,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. Tabela Principal de Ordens de Serviço
+CREATE TABLE m_ordens_servico (
+    id SERIAL PRIMARY KEY,
+    numero_os VARCHAR(50),
+    categoria VARCHAR(20) NOT NULL CHECK (categoria IN ('VEICULAR', 'PREDIAL', 'EQUIPAMENTO')),
+    
+    -- Datas e Prazos
+    data_solicitacao DATE NOT NULL,
+    data_inicio TIMESTAMP,
+    data_final TIMESTAMP,
+    prazo DATE,
+    data_conclusao DATE,
+    
+    -- Identificação do Bem / Local
+    veiculo_modelo VARCHAR(100),
+    placa VARCHAR(20),
+    local_setor VARCHAR(100),
+    equipamento VARCHAR(150),
+    
+    -- Responsáveis e Pessoas Envolvidas
+    solicitante VARCHAR(100),
+    procurar_por VARCHAR(100),
+    lider_setor VARCHAR(100),
+    responsavel_tecnico VARCHAR(100),
+    tipo_mao_obra VARCHAR(50),
+    
+    -- Descrição e Status
+    descricao_servico TEXT NOT NULL,
+    status VARCHAR(30) DEFAULT 'PENDENTE',
+    observacoes TEXT,
+    
+    -- Vínculo com m_fornecedores
+    fornecedor_id INT REFERENCES m_fornecedores(id) ON DELETE SET NULL,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 3. Tabela de Peças, Materiais e Serviços Detalhados
+CREATE TABLE m_itens_manutencao (
+    id SERIAL PRIMARY KEY,
+    ordem_servico_id INT NOT NULL REFERENCES m_ordens_servico(id) ON DELETE CASCADE,
+    tipo_item VARCHAR(20) DEFAULT 'PECA_MATERIAL',
+    descricao VARCHAR(255) NOT NULL,
+    quantidade NUMERIC(10, 2) DEFAULT 1,
+    valor_unitario NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
+    valor_total NUMERIC(12, 2) GENERATED ALWAYS AS (quantidade * valor_unitario) STORED
+);
+
+-- Índices para acelerar a pesquisa por data e categoria
+CREATE INDEX idx_m_os_data_solicitacao ON m_ordens_servico(data_solicitacao);
+CREATE INDEX idx_m_os_categoria ON m_ordens_servico(categoria);
+
+
+-- 4. Tabela de Usuarios
+
+CREATE TABLE public.m_usuarios (
+    id integer DEFAULT nextval('m_usuarios_id_seq'::regclass) NOT NULL,
+    usuario character varying(50) NOT NULL,
+    senha character varying(100) NOT NULL,
+    nome character varying(100),
+    criado_em timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT m_usuarios_pkey PRIMARY KEY (id),
+    CONSTRAINT m_usuarios_usuario_key UNIQUE (usuario)
+);
